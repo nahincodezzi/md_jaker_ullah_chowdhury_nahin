@@ -269,6 +269,42 @@ document.addEventListener('DOMContentLoaded', () => {
         { type: 'pass', text: '[100%] PASSED tests/test_public_api.py::test_api_key_auth_and_slugs [200 OK]' },
         { type: 'highlight', text: '==================== 93 PASSED in 42.6s (Page Object Model) ====================' }
       ]
+    },
+    'suite-6': {
+      cmd: 'pytest tests/grant_portal/ -m "e2e or security" -v',
+      logs: [
+        { type: 'info', text: 'Launching Playwright (Chromium/WebKit) · Page Object Model...' },
+        { type: 'pass', text: '✓ [AuthSession] Multi-role login & session cookie persistence verified' },
+        { type: 'pass', text: '✓ [ApplicantFlow] Grant draft save, document upload & submission [201]' },
+        { type: 'pass', text: '✓ [MultiStageReview] Committee stage transition & admin settings updated' },
+        { type: 'pass', text: '✓ [SecurityGate] RBAC & IDOR tests blocked unauthorized cross-user access [403]' },
+        { type: 'pass', text: '✓ [Responsive] Smoke & viewport checks verified (desktop, 768px, 360px)' },
+        { type: 'highlight', text: '==================== GRANT PORTAL E2E & SECURITY VERIFIED ====================' }
+      ]
+    },
+    'suite-7': {
+      cmd: 'pytest tests/skychat_api/ -v --html=skychat_report.html',
+      logs: [
+        { type: 'info', text: 'Parsed Insomnia spec: 79 endpoints mapped across 9 SkyChat/UpayChat modules...' },
+        { type: 'pass', text: '[18%] PASSED tests/test_auth_admin.py::test_admin_agent_token_roles [200 OK]' },
+        { type: 'pass', text: '[42%] PASSED tests/test_chat_tags.py::test_chat_and_tag_assignment [200 OK]' },
+        { type: 'pass', text: '[68%] PASSED tests/test_shifts.py::test_agent_admin_shift_lifecycle [200 OK]' },
+        { type: 'pass', text: '[86%] PASSED tests/test_quick_response.py::test_quick_response_and_service_type' },
+        { type: 'pass', text: '[100%] PASSED tests/test_dashboard.py::test_dashboard_metrics_consistency [200 OK]' },
+        { type: 'highlight', text: '==================== 52 PASSED / 79 ENDPOINTS (100% PASS RATE) ====================' }
+      ]
+    },
+    'suite-8': {
+      cmd: 'pytest tests/jonosheba_android/ --driver=UiAutomator2 -v',
+      logs: [
+        { type: 'info', text: 'Appium 2 Server Connected · Driver: UiAutomator2 (Android Real Device)...' },
+        { type: 'pass', text: '[20%] PASSED tests/test_citizen_auth.py::test_citizen_login_and_profile' },
+        { type: 'pass', text: '[50%] PASSED tests/test_complaint.py::test_create_complaint_with_media_location' },
+        { type: 'pass', text: '[80%] PASSED tests/test_tracking.py::test_complaint_tracking_id_lookup' },
+        { type: 'pass', text: '[100%] PASSED tests/test_cancel.py::test_complaint_cancellation_flow' },
+        { type: 'info', text: 'QA Audit Summary: 4 functional & localization defects logged with evidence.' },
+        { type: 'highlight', text: '==================== 20 ANDROID E2E CASES EXECUTED ====================' }
+      ]
     }
   };
 
@@ -400,11 +436,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const category = $('.badge', card)?.textContent || '';
     const id = $('.mono-label', card)?.textContent || 'PRJ';
     const subtitle = $('.project-card__title p', card)?.textContent || $('.featured-stack', card)?.textContent || '';
+    const org = card.dataset.org || 'Codezzi (A SkyTech Venture)';
 
     $('#pmId').textContent = id;
     $('#pmCat').textContent = category;
     $('#pmTitle').textContent = title;
-    $('#pmType').textContent = `${subtitle} · Codezzi / Skytech Solutions`;
+    $('#pmType').textContent = `${subtitle} · ${org}`;
 
     if (details) {
       $('#pmOverview').textContent = $('.d-overview', details)?.textContent || '';
