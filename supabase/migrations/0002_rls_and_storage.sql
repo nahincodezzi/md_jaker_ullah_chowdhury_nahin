@@ -3,6 +3,12 @@
 -- Anonymous users can ONLY read published & visible content.
 -- All draft, revision, activity_log, and write operations require the single verified admin user.
 
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on all tables in schema public to anon;
+
 create or replace function public.is_cms_admin()
 returns boolean
 language sql
