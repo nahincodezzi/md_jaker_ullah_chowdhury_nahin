@@ -1,0 +1,4 @@
+/* Root stylesheet intentionally empty:
+   - Public routes import ../css/style.css in app/(public)/layout.tsx
+   - Hidden studio routes import ./studio.css in app/(studio)/layout.tsx
+*/

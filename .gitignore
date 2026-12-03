@@ -1,2 +1,12 @@
 scratch/
 .gemini/
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
