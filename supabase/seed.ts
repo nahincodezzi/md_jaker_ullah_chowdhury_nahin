@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { loadEnvConfig } from '@next/env';
 import { createClient } from '@supabase/supabase-js';
 import { sanitizeSvg } from '../lib/sanitize/html';
 import {
@@ -32,6 +33,7 @@ function requireEnv(name: string): string {
 }
 
 async function main() {
+  loadEnvConfig(process.cwd());
   const supabaseUrl = requireEnv('SUPABASE_URL');
   const serviceKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
   const adminEmail = requireEnv('ADMIN_EMAIL').toLowerCase();
