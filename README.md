@@ -1,211 +1,110 @@
-# SQA Portfolio — Md Jaker Ullah Chowdhury Nahin
+# SQA Portfolio + Hidden CMS — Md Jaker Ullah Chowdhury Nahin
 
-A modern, editorial-style portfolio website for a Software Quality Assurance Engineer.
-Built with plain **HTML, CSS and JavaScript** — no frameworks, no build step.
+Full-stack **Next.js 16 (App Router) + TypeScript + Supabase (Postgres, Auth, Storage)** portfolio powered by a **hidden database-driven CMS** on Free Tier (Vercel Hobby + Supabase Free).
 
-## Project structure
+> **বাংলা নোট:** এই পোর্টফোলিওটির ডিজাইন ও পাবলিক অভিজ্ঞতা আগের স্ট্যাটিক সাইটের মতোই রাখা হয়েছে, তবে সব লেখা, প্রজেক্ট, অভিজ্ঞতা, ছবি ও CV এখন ডেটাবেস থেকে আসে এবং একটি লুকানো প্রাইভেট অ্যাডমিন পোর্টাল থেকে বদলানো যায়।
 
-```
-sqa-portfolio/
-├── index.html              ← all page content (text, links, sections)
-├── css/
-│   └── style.css           ← all design: colours, fonts, layout, responsive rules
-├── js/
-│   ├── script.js           ← intro, menu, counters, project filter, pop-up, gallery, lightbox
-│   └── bg.js               ← SQA motion background
-├── assets/
-│   ├── images/
-│   │   ├── profile.jpg     ← your photo
-│   │   └── favicon.svg     ← browser tab icon
-│   ├── screenshots/        ← put project screenshots here (see HOW-TO-ADD-SCREENSHOTS.txt)
-│   ├── gallery/
-│   │   └── photo-1.svg … photo-9.svg ← gallery placeholders (replace with your photos)
-│   └── cv/
-│       └── Nahin-CV.pdf    ← your CV (linked from "Download CV")
-└── README.md
-```
+---
 
-## Sections
+## Architecture Overview
 
-Header → Hero (word-by-word headline, tool badges, stats, photo) → Tools strip →
-The tester's view (drag the bug cards aside) → QA in action (animated test run) → About →
-Testing lifecycle (6 clickable stages) → Skills → Experience → Projects (filter + pop-ups) →
-How I can help (5 service cards) → Education & certifications → Gallery → Contact →
-Footer with giant "I FIND THE BUGS." tagline
+- **Public Portfolio (`/`):** Statically rendered from `published` Postgres rows via stateless queries (`revalidate = false`), using the preserved design tokens and `css/style.css`. On-demand cache revalidation runs automatically on Publish and CV changes.
+- **CV Download (`/cv`):** Streams the currently active CV PDF from Supabase Storage with its exact configured `Content-Disposition` filename.
+- **Hidden Admin Studio (`/${ADMIN_PATH}`):**
+  - Routed exclusively via `proxy.ts` to internal `/_studio` only when the exact secret `ADMIN_PATH` segment matches.
+  - Direct hits to `/_studio`, `/admin`, `/login`, `/dashboard`, `/wp-admin`, and 25+ guessed URLs return a generic public `404` page.
+  - Protected by Supabase Auth (email + password, sign-ups disabled), single-admin `ADMIN_EMAIL` check, Postgres Row Level Security (`is_cms_admin()`), `httpOnly` session cookies (30-min idle / 12-hour max timeout), XSS HTML/SVG sanitization, and activity audit logs.
+- **Keep-Alive Cron (`/api/cron/keepalive`):** Configured in `vercel.json` to run daily (`0 3 * * *`) with `CRON_SECRET` so Supabase Free does not pause from inactivity.
 
-## How to run
+---
 
-Double-click `index.html` to open it in your browser.
-For live reload while editing, use the **Live Server** extension in VS Code.
-
-## How to customise
-
-### Text
-Open `index.html` and edit the text directly. Each section is marked with a comment like
-`<!-- ===== ABOUT ===== -->`. All content comes from your CV; the only placeholders left are
-your photo, the project screenshots and the gallery photos.
-
-The italic teal words in headings are wrapped in `<em>…</em>` — move the `<em>` tags to
-highlight different words.
-
-### Stat counters
-In the hero, `data-count` sets each number (11 products, 169 endpoints, 46 modules). The counters animate up to them.
-
-### Images
-Your photo is `assets/images/profile.jpg`. To change it, replace the file with another
-portrait photo (4:5 works best, e.g. 960×1200) and keep the same name.
-
-Gallery photos live in `assets/gallery/`. Replace the placeholders and update the `src`
-and `alt` text in the Gallery section of `index.html`. Compress photos at https://tinypng.com first.
-
-### Codezzi-inspired sections
-- **Bug stack** (`#bugs`): five illustrative bug reports. Drag the top card aside (mouse or touch) or press
-  "Fix the next bug"; when all are gone, "0 open critical bugs · Release ready" is revealed. Edit the
-  `<article class="bug-card">` blocks to change them.
-- **Testing lifecycle** (`#process`): click a stage (or use the arrow keys) to show what you do and the key
-  artifacts. Edit the `<template class="phase-data">` blocks — one per stage, same order as the buttons.
-- **How I can help** (`#services`): five service cards with "Best for" lists.
-- **Hero badges:** the round tool badges under the buttons; hover or focus shows the tool name.
-- **Footer tagline:** the giant outlined "I FIND THE BUGS." with a scan of light sweeping across it.
-
-### Glass design
-Cards, header, tools bar and footer use frosted glass so the motion background shows through.
-Adjust it at the bottom of `css/style.css` (the GLASS THEME block):
-
-```css
---glass: rgba(255, 255, 255, 0.52);   /* lower = more see-through */
---glass-blur: blur(16px) saturate(160%);
-```
-
-Browsers without blur support automatically fall back to near-solid white cards.
-
-### Motion background
-`js/bg.js` draws a live background behind the whole site on one `<canvas>`:
-soft colour glows drifting slowly, a dot grid that lights up around the cursor, floating test signals (`200 OK`, `✓ test_login`,
-`p95 < 300ms`, `k6 run load.js` …), a QA scan beam sweeping down the screen, and small bugs that
-turn into green checks when the beam finds them.
-
-- **Change the labels:** edit the `TOKENS` list at the top of `js/bg.js`.
-- **Make it stronger or softer:** in `drawTokens()` change `0.09 + tk.depth * 0.15` (token opacity),
-  and in `drawScan()` change the `0.05` / `0.22` values.
-- **Turn it off:** delete the `<canvas id="qaBg">` line near the top of `index.html`.
-
-It pauses when the tab is hidden, uses fewer elements on phones, and shows a still frame for
-visitors who prefer reduced motion. It follows the `--accent-rgb` colour in `css/style.css`.
-
-### QA in action animation
-The "QA in action" section plays a looping animation of a test run: the suite runs, one test
-fails, a bug ticket is logged, the fix is retested and the release is marked ready. It is pure
-HTML/CSS/JS (no video file), pauses when scrolled off screen, has a Pause/Play button and shows
-the finished state for visitors who prefer reduced motion.
-
-To change the test names or rows, edit the `.qa-row` blocks in `index.html` and the `LINES`
-list in `js/script.js` (search for "QA in action").
-
-**Using your own video instead:** save it as `assets/video/qa-demo.mp4` (MP4, under ~10 MB) and,
-in `index.html`, replace the `<div class="qa-demo" …>` block with:
-
-```html
-<video class="qa-video" src="assets/video/qa-demo.mp4" controls muted playsinline preload="metadata"></video>
-```
-
-### Project screenshots
-Drop images into `assets/screenshots/` named after the project, numbered from 1:
+## Project Structure
 
 ```
-skyvat-1.png   skyvat-2.png   skyvat-3.jpg   …   (up to 12 per project)
+├── app/
+│   ├── (public)/          # Public layout, theme bootstrap, statically rendered portfolio page
+│   ├── (studio)/_studio/  # Hidden CMS Admin portal (blocked unless routed via secret ADMIN_PATH)
+│   ├── api/               # /api/revalidate, /api/cron/keepalive, /api/preview/exit
+│   ├── cv/route.ts        # Active CV PDF download endpoint
+│   ├── layout.tsx         # Root HTML + Google Fonts
+│   └── not-found.tsx      # Public generic 404 parity page
+├── components/
+│   ├── public/            # 15 database-driven public UI sections, modals, test runner & lightbox
+│   └── studio/            # CMS Studio UI, drag-and-drop lists, Tiptap rich editor, Media/CV managers
+├── css/style.css          # Original public portfolio stylesheet (preserved)
+├── lib/
+│   ├── actions/cms.ts     # Server Actions (draft edit, reorder, media/CV upload, preview, publish, rollback)
+│   ├── auth/              # Server-side Supabase auth, timeouts, gateway check, activity log
+│   ├── db/                # Snapshot loaders & atomic publish/revision/backup mutations
+│   ├── sanitize/          # HTML & SVG sanitization (XSS safe)
+│   ├── security/          # Path blocker, ADMIN_PATH matcher, CSP headers
+│   └── validation/        # Strict Zod schemas
+├── supabase/
+│   ├── migrations/        # 0001_initial_schema.sql & 0002_rls_and_storage.sql
+│   ├── seed-data.ts       # Full portfolio baseline dataset
+│   ├── seed-projects.ts   # All 26 baseline SQA & development projects
+│   └── seed.ts            # Idempotent CLI seed & Storage asset uploader
+├── tests/
+│   ├── unit/              # Vitest unit tests
+│   └── e2e/               # Playwright security, functional & visual regression suites
+├── proxy.ts               # Security headers, CSP, 404 masking & hidden studio rewrite
+└── ADMIN_GUIDE.md         # Step-by-step owner CMS guide (English + Bangla notes)
 ```
 
-Project names: `api-automation`, `skyvat`, `skycrm`, `skysms`, `skydatamanager`, `hiring-desk`,
-`google-ads-manager`, `prime-bank-foundation`, `baf`, `codezzi-website`, `jonosheba`, `donor-connect`.
-`.png`, `.jpg`, `.jpeg` and `.webp` all work.
+---
 
-Each card shows the first 3 screenshots (with "+N" if there are more). Clicking one opens the
-project's details pop-up at that screenshot, where all of them can be browsed. Projects without
-screenshots show no image area. Blur any client or personal data before publishing.
+## First-Time Cloud Setup (Supabase Free + Vercel Hobby)
 
-> Screenshots load when the site is opened from a web server or published online (GitHub Pages,
-> Netlify, Vercel). Most browsers also load them when you open `index.html` directly.
+> **বাংলা নোট:** প্রথমবার লাইভ করার জন্য নিচের ধাপগুলো পরপর করুন।
 
-### Project details pop-up
-Every project card has a **View details** button. It opens a pop-up with the project overview,
-testing performed, tools, key validation points, all its screenshots (with thumbnails) and
-Previous/Next buttons to move between projects. Clicking the big screenshot opens it full size.
+### 1. Create Supabase Free Project
+1. Go to [supabase.com](https://supabase.com) and create a free project.
+2. In **Authentication -> Providers -> Email**:
+   - Ensure **Email** provider is enabled.
+   - Disable **Allow new users to sign up** ("Disable sign-ups") so no public user can ever register.
+3. In **Authentication -> Users**: click **Add user** -> create your single admin user with your email (`nahinchowdhuryfci@gmail.com`) and a strong password. Check "Auto Confirm User".
+4. Open **SQL Editor** in Supabase and run:
+   - First: `supabase/migrations/0001_initial_schema.sql`
+   - Second: `supabase/migrations/0002_rls_and_storage.sql`
+   *(This creates all 25 tables, indexes, `updated_at` triggers, `media` Storage bucket, and strict Row Level Security policies.)*
 
-The pop-up text comes from the hidden block inside each card in `index.html`:
+### 2. Configure Local Environment Variables
+Copy `.env.example` to `.env.local` and fill in your values:
 
-```html
-<div class="project__details" hidden>
-  <p class="d-overview">Short summary of the project…</p>
-  <ul class="d-testing"><li>Functional</li><li>Regression</li></ul>   <!-- testing performed -->
-  <ul class="d-tools"><li>Postman</li></ul>                           <!-- leave empty to hide Tools -->
-  <ul class="d-points"><li>What you validated…</li></ul>
-  <a class="d-link" href="https://github.com/…">View on GitHub</a>   <!-- optional -->
-</div>
+```env
+NEXT_PUBLIC_SITE_URL=https://mdjakerullahchowdhurynahin.vercel.app
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+ADMIN_PATH=replace-with-32-char-random-url-safe-secret
+ADMIN_EMAIL=nahinchowdhuryfci@gmail.com
+REVALIDATE_SECRET=replace-with-random-secret
+CRON_SECRET=replace-with-random-secret
 ```
 
-Edit the text there; the pop-up updates automatically.
-
-### Projects and filter
-Each project card has `data-category="biz"` (business software), `web` (websites & CMS) or
-`auto` (automation), matching the filter buttons' `data-filter`. Copy an `<article class="project">`
-block to add a project.
-
-### Gallery
-Add or remove `<img>` tags inside `<div id="galleryThumbs">`. The slider, counter,
-grid view and lightbox update automatically.
-
-### Intro splash
-It shows once per visit. To remove it, delete the `INTRO SPLASH` block at the top of `index.html`.
-
-### CV
-Your CV is already at `assets/cv/Nahin-CV.pdf` (with the portfolio link mdjakerullahchowdhurynahin.vercel.app in the header). To update it, replace that file and keep the same name.
-
-### Colours
-The site uses a light, professional theme. Open `css/style.css` and change the variables at the top:
-
-```css
---accent: #0F766E;           /* main colour (deep teal) */
---accent-dark: #115E59;      /* hover colour */
---accent-rgb: 15, 118, 110;  /* same colour as RGB */
---accent-soft: #E6F2F1;      /* light tint for chips and icon boxes */
---bg: #F6F8FB;               /* page background */
+Generate strong random secrets locally using Node:
+```bash
+node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
 ```
 
-Other professional accents: blue `#1D4ED8` (RGB 29, 78, 216), cyan `#0E7490` (RGB 14, 116, 144),
-indigo `#4338CA` (RGB 67, 56, 202). Update `--accent-rgb` and `--accent-soft` to match.
+### 3. Install Dependencies & Seed the Database
+```bash
+npm install
+npm run db:seed
+```
+`npm run db:seed` uploads your profile photo, dark/light SVG diagrams, and active CV PDF into Supabase Storage, creates `draft` + `published` content rows for all sections & 26 projects, and saves **Revision v1**.
 
-### Fonts
-- **Plus Jakarta Sans** — headings
-- **Lexend** — body text (designed for comfortable reading)
-- **IBM Plex Mono** — labels, dates and the terminal panel
+### 4. Local Development & Testing
+```bash
+npm run typecheck    # Strict TypeScript check
+npm run lint         # ESLint check
+npm test             # Vitest unit tests
+npm run test:e2e     # Playwright security + functional + visual suite (runs self-contained mock Supabase server)
+npm run build        # Production Next.js build
+npm run dev          # Local dev server (with .env.local configured)
+```
 
-To change them, edit the Google Fonts `<link>` in `index.html` and the `--font-*` variables in `css/style.css`.
-
-### Links
-Email and GitHub are already set. To add LinkedIn, copy the GitHub contact card in the Contact section and change the link.
-
-## Publish it online (free)
-
-Your live site: **https://mdjakerullahchowdhurynahin.vercel.app/** (the link in your CV).
-
-To update it on **Vercel**:
-- If the project is connected to a GitHub repo: replace the files in the repo and push — Vercel redeploys automatically.
-- If you uploaded it directly: run `npx vercel --prod` inside the `sqa-portfolio` folder, or drag the folder into a new deployment on vercel.com.
-
-Other free options: GitHub Pages or Netlify Drop (https://app.netlify.com/drop).
-
-## Features
-
-- Codezzi-inspired layout: arrow-marked section labels, word-by-word hero, draggable bug stack, clickable testing lifecycle, service cards and a giant footer tagline
-- Frosted-glass design over a live SQA motion background
-- Light, professional design with a QA flavour: release status card, QA process steps, test-case style project cards and a terminal-style automation summary
-- SQA motion background: cursor-lit dot grid, floating test signals, scan beam and bugs that become checks
-- "QA in action" animated test run (failing test → bug ticket → retest → release ready) with Pause/Play
-- Skippable intro splash, animated stat counters, scroll-reveal animations
-- Filterable projects with drop-in screenshots (up to 12 each)
-- Project details pop-up with overview, testing types, tools, validation points and a screenshot viewer
-- Gallery with slider, grid view and lightbox
-- Fully responsive with a mobile menu
-- Accessible: keyboard focus styles, alt text, ARIA labels, reduced-motion support
-- SEO meta tags and favicon
+### 5. Deploy to Vercel Hobby
+1. Add all variables from `.env.local` inside **Vercel Dashboard -> Project Settings -> Environment Variables** (for Production & Preview).
+2. Deploy via Git push (`main` branch).
+3. Verify the public site at `/` and log in to your private CMS at `https://your-domain.vercel.app/<ADMIN_PATH>`.

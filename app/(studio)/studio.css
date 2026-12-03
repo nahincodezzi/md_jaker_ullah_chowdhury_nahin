@@ -1,0 +1,6 @@
+@import "tailwindcss" source("../../components/studio");
+@import "tailwindcss" source("../../app/(studio)");
+
+.studio-root {
+  color-scheme: light dark;
+}

@@ -1,21 +1,31 @@
 import type { NextConfig } from 'next';
 
-const supabaseHostname = (() => {
+const parsedSupabase = (() => {
   try {
-    return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).hostname : '*.supabase.co';
+    return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL) : null;
   } catch {
-    return '*.supabase.co';
+    return null;
   }
 })();
 
+const isLocalSupabase = Boolean(
+  parsedSupabase && (parsedSupabase.hostname === '127.0.0.1' || parsedSupabase.hostname === 'localhost')
+);
+
 const nextConfig: NextConfig = {
   images: {
+    dangerouslyAllowLocalIP: isLocalSupabase,
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: supabaseHostname,
-        pathname: '/storage/v1/object/public/**',
-      },
+      ...(parsedSupabase
+        ? [
+            {
+              protocol: (parsedSupabase.protocol.replace(':', '') === 'http' ? 'http' : 'https') as 'http' | 'https',
+              hostname: parsedSupabase.hostname,
+              ...(parsedSupabase.port ? { port: parsedSupabase.port } : {}),
+              pathname: '/storage/v1/object/public/**',
+            },
+          ]
+        : []),
       {
         protocol: 'https',
         hostname: '*.supabase.co',

@@ -37,4 +37,9 @@ export const serverEnv = {
   hasSupabasePublicConfig(): boolean {
     return Boolean(process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_ANON_KEY?.trim());
   },
+  useSecureCookies(): boolean {
+    if (process.env.NODE_ENV !== 'production') return false;
+    const url = process.env.NEXT_PUBLIC_SITE_URL || '';
+    return !url.startsWith('http://127.0.0.1') && !url.startsWith('http://localhost');
+  },
 };

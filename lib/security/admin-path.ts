@@ -1,5 +1,6 @@
 const BLOCKED_ADMIN_PREFIXES = [
   '/_studio',
+  '/studio-gate',
   '/admin',
   '/administrator',
   '/auth',
@@ -69,15 +70,19 @@ export function matchSecretAdminPath(pathname: string, secretSegment: string | u
   return null;
 }
 
-export function buildPublicCspHeader(): string {
+export function buildPublicCspHeader(localOrigin?: string): string {
   // Hash/self-based CSP compatible with Static Generation / ISR
+  const imgSources = localOrigin
+    ? `'self' ${localOrigin} https://*.supabase.co data: blob:`
+    : `'self' https://*.supabase.co data: blob:`;
+
   return [
     "default-src 'self'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
     "object-src 'none'",
-    "img-src 'self' https://*.supabase.co data: blob:",
+    `img-src ${imgSources}`,
     "font-src 'self' https://fonts.gstatic.com data:",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "script-src 'self' 'unsafe-inline'",

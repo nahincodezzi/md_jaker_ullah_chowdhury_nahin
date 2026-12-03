@@ -36,7 +36,7 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient> {
               ...options,
               httpOnly: true,
               sameSite: 'lax',
-              secure: process.env.NODE_ENV === 'production',
+              secure: serverEnv.useSecureCookies(),
             });
           });
         } catch {
